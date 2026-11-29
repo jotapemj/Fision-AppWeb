@@ -310,3 +310,8 @@ test('click de downbeat: solo con metronomo, cola desde la posicion, pausa la va
   p.setDownbeatSound(false);
   expect(!e.clickOn && e.clickDuck === -1 && e.clicks.length === 0, 'apagado');
 });
+
+test('trombon en el catalogo: tras vientos, con tono, titulo propio', async () => {
+  const { orderIndex, isPitched, titleKey } = await import('../src/player/stems.ts');
+  expect(orderIndex('trombone') === orderIndex('winds') + 1 && isPitched('trombone') && titleKey('trombone', false) === 'title_trombone', `${orderIndex('trombone')} ${titleKey('trombone', false)}`);
+});

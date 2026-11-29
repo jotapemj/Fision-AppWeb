@@ -13,12 +13,13 @@ import icToms from '../assets/icons/ic_toms.png';
 import icVocals from '../assets/icons/ic_vocals.png';
 import icVocals1 from '../assets/icons/ic_vocals1.png';
 import icVocals2 from '../assets/icons/ic_vocals2.png';
+import icTrombone from '../assets/icons/ic_trombone.png';
 import icWinds from '../assets/icons/ic_winds.png';
 
 export function iconOf(stem: string, hasVocals2: boolean): string {
   if (stem === 'vocals') return hasVocals2 ? icVocals1 : icVocals;
   const m: Record<string, string> = { vocals2: icVocals2, bass: icBass, drums: icDrums, other: icOther, instrumental: icOther,
-    piano: icPiano, guitar: icGuitar, winds: icWinds, kick: icKick, snare: icSnare, toms: icToms, hh: icHh, ride: icRide,
+    piano: icPiano, guitar: icGuitar, winds: icWinds, trombone: icTrombone, kick: icKick, snare: icSnare, toms: icToms, hh: icHh, ride: icRide,
     crash: icCrash, perc: icDrums };
   return m[stem] ?? icOther;
 }

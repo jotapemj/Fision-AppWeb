@@ -4,6 +4,7 @@ import type { ServerInfo } from '../api/client.ts';
 import { ACCENTS, type Settings, type SettingsStore } from '../settings.ts';
 import { h } from './dom.ts';
 import { icon } from './icons.ts';
+import { isIncompatible, supportedRangeLabel } from '../api/serverVersion.ts';
 import { resetTours } from './coachMark.ts';
 import { openLicenses } from './licenses.ts';
 import { confirmDialog } from './confirmDialog.ts';
@@ -93,7 +94,16 @@ export function openSettings(store: SettingsStore, ctx: SettingsContext) {
   });
 
   const serverLine = h('small', { textContent: ctx.server });
-  ctx.serverInfo().then((i) => { if (i?.version) serverLine.textContent = `${ctx.server} · v${i.version}`; }).catch(() => {});
+  ctx.serverInfo().then((i) => {
+    if (!i?.version) return;
+    const ver = t('server_version_fmt', i.version);
+    if (!isIncompatible(i.version)) { serverLine.textContent = `${ctx.server} · ${ver}`; return; }
+    // "Servidor: v1.x" (version en ambar) / "Compatible: v2.x–3.x"
+    const text = t('server_version_incompatible', ver, t('server_version_fmt', supportedRangeLabel())), at = text.indexOf(ver);
+    serverLine.classList.add('srvinc');
+    serverLine.replaceChildren(`${ctx.server}
+${text.slice(0, at)}`, h('b', { class: 'srvbad', textContent: ver }), text.slice(at + ver.length));
+  }).catch(() => {});
 
   const close = h('button', { class: 'xbtn', attrs: { 'aria-label': t('web_close') } }, icon('close'));
   const out = h('button', { class: 'btn ghost', textContent: t('settings_logout_title') });

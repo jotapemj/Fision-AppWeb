@@ -367,5 +367,8 @@
  "server_gpu_ok_short",
  "vram_gb_fmt",
  "vram_free_of_total_fmt",
- "gpu_vram_low_body"
+ "gpu_vram_low_body",
+ "title_trombone",
+ "server_version_fmt",
+ "server_version_incompatible"
 ]

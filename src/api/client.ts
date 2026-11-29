@@ -1,4 +1,4 @@
-// Cliente HTTP de FisionServer (contrato: docs/REFERENCE.md del server, API 2.x).
+// Cliente HTTP de FisionServer (contrato: docs/REFERENCE.md del server, API 2.x–3.x).
 // Errores por `code`; nunca mostrar `detail` al usuario.
 
 export interface Session { token: string; user: string; expiresAt: string }

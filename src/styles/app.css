@@ -610,6 +610,8 @@ dialog.imp > .seg { margin-bottom: 12px; }
 .imvar button { padding: 7px 4px; font-size: 11.5px; color: var(--text-muted); }
 .imvar button[aria-pressed=true] { color: var(--accent); }
 .imrest { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 13px; color: var(--text-soft); }
+.imnote { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); line-height: 1.2; }
+.imnote[hidden] { display: none; }
 .imwarn { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(245,158,11,.12); color: var(--warn); font-size: 13px; }
 .imload { margin-top: 12px; font-size: 13px; color: var(--text-muted); }
 .improg { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; }
@@ -1064,5 +1066,7 @@ dialog.cfdlg.out::backdrop { animation: cffade 160ms ease-in reverse forwards; }
 .gpudet span { color: var(--text-muted); }
 .gpudet b { font-weight: 400; color: var(--text); text-align: right; overflow-wrap: anywhere; }
 .gpudet b.low { color: var(--warn); }
+.srvinc { white-space: pre-line; }
+.srvbad { font-weight: inherit; color: var(--warn); }
 .gpuwarn { font-size: 12px; color: var(--warn); }
 .gpucard > .btn.ghost { justify-self: start; }

@@ -1,7 +1,7 @@
 // Subir y reprocesar (ImportActivity de Android): separacion 4 stems / 2 stems / personalizada,
 // config_json "rico", comprobaciones antes de subir y textos de error por codigo. Sin DOM.
 
-export const TILE_STEMS = ['vocals', 'guitar', 'bass', 'drums', 'piano', 'winds'] as const;
+export const TILE_STEMS = ['vocals', 'guitar', 'bass', 'drums', 'piano', 'trombone', 'winds'] as const;
 export type TileStem = (typeof TILE_STEMS)[number];
 export const LOCKED_STEM: TileStem = 'vocals'; // siempre seleccionado
 const PRESET_4: TileStem[] = ['vocals', 'bass', 'drums'];
@@ -15,15 +15,25 @@ export const RETRYABLE = ['gpu_busy', 'timeout'];
 
 export type SepMode = '4stem' | '2stem' | 'custom';
 
-/** Estado de la separacion. El conjunto personalizado sobrevive a ir y volver de un preset. */
-export interface SepState { mode: SepMode; custom: Set<TileStem>; vocalsSplit: boolean; drumsSplit: boolean }
+/** Estado de la separacion. El conjunto personalizado sobrevive a ir y volver de un preset.
+ *  trombone: el server lo separa (>= 3.2.0); sin el, ni fila ni clave en el config. */
+export interface SepState { mode: SepMode; custom: Set<TileStem>; vocalsSplit: boolean; drumsSplit: boolean; trombone: boolean }
 
-export const newSep = (): SepState => ({ mode: '4stem', custom: new Set(PRESET_4), vocalsSplit: false, drumsSplit: false });
+export const newSep = (): SepState => ({ mode: '4stem', custom: new Set(PRESET_4), vocalsSplit: false, drumsSplit: false, trombone: false });
+
+/** syncTromboneTile: al perder el soporte se desmarca. */
+export function setTromboneSupport(s: SepState, on: boolean) {
+  s.trombone = on;
+  if (!on) s.custom.delete('trombone');
+}
+
+/** Con el trombon marcado, vientos sale sin el. */
+export const windsNoteKey = (s: SepState) => (s.trombone && isSelected(s, 'trombone') ? 'import_stem_winds_no_trombone' : null);
 
 export function isSelected(s: SepState, stem: TileStem): boolean {
   if (s.mode === '4stem') return PRESET_4.includes(stem);
   if (s.mode === '2stem') return PRESET_2.includes(stem);
-  return s.custom.has(stem);
+  return (stem !== 'trombone' || s.trombone) && s.custom.has(stem);
 }
 export const vocalsSplit = (s: SepState) => s.mode === 'custom' && s.vocalsSplit;
 export const drumsSplit = (s: SepState) => s.mode === 'custom' && s.drumsSplit;
@@ -65,7 +75,8 @@ export function buildConfig(s: SepState, gpu: boolean): Record<string, unknown> 
     const stems: Record<string, unknown> = {};
     for (const st of TILE_STEMS) {
       if (st === LOCKED_STEM) continue;
-      stems[serverKey(st)] = st === 'drums' ? { enabled: s.custom.has(st), variant: s.drumsSplit ? 'split' : 'full' } : { enabled: s.custom.has(st) };
+      if (st === 'trombone' && !s.trombone) continue; // server < 3.2.0: nunca la clave (cambiaria la cache del config)
+      stems[serverKey(st)] = st === 'drums' ? { enabled: isSelected(s, st), variant: s.drumsSplit ? 'split' : 'full' } : { enabled: isSelected(s, st) };
     }
     sep = { mode: 'personalized', vocals: s.vocalsSplit ? 'split' : 'single', stems };
   }

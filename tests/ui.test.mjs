@@ -55,6 +55,7 @@ async function fakeServer() {
   const net = { down: false }; // server inalcanzable
   const ch = { v: null, body: null, gets: [] }; // acordes nuevos en el server (refreshChords)
   const up = { jobs: null, calls: [], zips: [], newReady: false, config: {}, lyr: { posts: [], polls: 0, ready: false } }; // subidas, reprocesos, letra
+  const info = { version: '2.1.0', delay: 0 }; // /server/info (version y retraso de la respuesta)
   const srv = http.createServer(async (req, res) => {
     let body = '';
     for await (const c of req) body += c;
@@ -84,7 +85,8 @@ async function fakeServer() {
       if (up.lyr.posts.length && !up.lyr.ready) extra.push({ job_id: 'jl', hash: H4, filename: 'x', state: 'running', position: 0 });
       return json(200, [...(del.queueGone ? [] : [{ job_id: 'j', hash: H3, filename: 'x', state: 'queued', position: 1 }]), ...extra]);
     }
-    if (req.url === '/server/info') return json(200, { version: '2.1.0', gpu: false, gpu_name: '', vram_total_mb: 0, vram_free_mb: 0, vram_min_mb: 4096, driver: '' });
+    if (req.url === '/server/info' && info.delay) await new Promise((r) => setTimeout(r, info.delay));
+    if (req.url === '/server/info') return json(200, { version: info.version, gpu: false, gpu_name: '', vram_total_mb: 0, vram_free_mb: 0, vram_min_mb: 4096, driver: '' });
     if (req.url === '/auth/avatar') { res.writeHead(200, { 'Content-Type': 'image/png' }); return res.end(bandsPng(32, 32, [[[240, 200, 40], 1]])); } // foto de perfil amarilla
     if (req.url === '/jobs' && req.method === 'POST') {
       const cfg = (body.match(/name="config_json"\r\n\r\n([^\r]*)/) || [])[1];
@@ -128,7 +130,7 @@ async function fakeServer() {
     json(404, { detail: 'nope' });
   });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-  return { url: `http://127.0.0.1:${srv.address().port}`, pl, up, del, ch, net, close: () => srv.close() };
+  return { url: `http://127.0.0.1:${srv.address().port}`, pl, up, del, ch, net, info, close: () => srv.close() };
 }
 
 // Contraste de cada elemento con texto propio dentro del dialogo abierto (fondo = colores apilados)
@@ -1068,7 +1070,8 @@ test('anadir: comprueba antes de subir, sube con config; al acabar el job se des
     const sent = up.calls[0];
     expect(custom === 'true' && sent && /^multipart\/form-data/.test(sent.type) && sent.name === 'subida.wav', `subida: ${JSON.stringify(sent)}`);
     const cfg = JSON.parse(sent.cfg);
-    expect(cfg.device === 'cpu' && cfg.chords === 'btc' && cfg.sep.mode === 'personalized' && cfg.sep.stems.guitar.enabled && cfg.sep.stems.bass.enabled, `config: ${sent.cfg}`);
+    // Server 2.1.0: sin la clave del trombon (ni con false)
+    expect(cfg.device === 'cpu' && cfg.chords === 'btc' && cfg.sep.mode === 'personalized' && cfg.sep.stems.guitar.enabled && cfg.sep.stems.bass.enabled && !('trombone' in cfg.sep.stems), `config: ${sent.cfg}`);
     // El job acaba (sondeo de 4 s): la cancion nueva se descarga sola
     await p.waitFor(`[...document.querySelectorAll('.dr')].some((r) => r.textContent.includes('Subida') && !r.classList.contains('cld') && !r.querySelector('.spin'))`, 20000);
     expect(up.zips.includes(H4), `zips pedidos: ${up.zips.join()}`);
@@ -1088,6 +1091,60 @@ test('anadir: comprueba antes de subir, sube con config; al acabar el job se des
     await p.send('Page.setInterceptFileChooserDialog', { enabled: false });
     return `corta rechazada, subida ${sent.name} (${cfg.sep.mode}, ${cfg.device}), descargada al acabar; reproceso y nueva descarga`;
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('trombon: fila solo con server >= 3.2.0, nota en vientos, clave en el config; aviso de version incompatible', async () => {
+  const c = await setup(); if (c.skip) return c.skip;
+  const p = c.page, { info, up } = c.fake, btnSend = `document.querySelector('dialog.imp .plfoot .btn:not(.ghost)')`;
+  try {
+    if (await p.eval(`document.querySelector('.top .t h2')?.textContent`) !== 'Cancion buena') {
+      await p.eval(`[...document.querySelectorAll('.dr')].find((r) => r.textContent.includes('Cancion buena')).click()`);
+      await p.waitFor(`document.querySelector('.top .t h2')?.textContent === 'Cancion buena' && !document.querySelector('canvas.curtain-c')`, 10000);
+    }
+    const reprocess = async () => {
+      await p.eval(`document.querySelector('.top .ib').click()`);
+      await p.eval(`[...document.querySelectorAll('.menu-pop:not(.leaving) .menuitem')].find((b) => /Reprocesar|Reprocess/.test(b.textContent)).click()`);
+      await p.waitFor(`document.querySelector('dialog.imp')`, 5000);
+    };
+    const tbn = `document.querySelectorAll('dialog.imp .imcell')[5]`;
+    const send = async () => {
+      const n = up.calls.length;
+      await p.eval(`${btnSend}.click()`);
+      await p.waitFor(`!document.querySelector('dialog.imp')`, 5000);
+      for (let i = 0; i < 40 && up.calls.length === n; i++) await new Promise((r) => setTimeout(r, 50));
+      return JSON.parse(up.calls.at(-1).reprocess.replace(/^config_json=/, ''));
+    };
+    // 3.2.0: fila entre piano y vientos; marcada -> nota en vientos y clave a true
+    info.version = '3.2.0';
+    await reprocess();
+    await p.waitFor(`!${btnSend}.disabled && !${tbn}.hidden`, 5000);
+    const order = await p.eval(`[...document.querySelectorAll('dialog.imp .imtile')].map((b) => b.getAttribute('aria-label')).join(',')`);
+    await p.eval(`document.querySelectorAll('dialog.imp .seg button')[2].click()`);
+    const noteBefore = await p.eval(`document.querySelector('.imnote').hidden`);
+    await p.eval(`${tbn}.querySelector('.imtile').click()`);
+    const note = await p.eval(`(() => { const n = document.querySelector('.imnote'); return n.hidden ? '' : n.textContent; })()`);
+    const noteIcon = await p.eval(`!!document.querySelector('.imnote .ico svg')`);
+    const on = await send();
+    expect(order.includes('Piano,Trombón,Vientos') && noteBefore && note === 'Sin trombón' && noteIcon && on.sep.stems.trombone?.enabled === true,
+      `orden ${order}; nota "${note}" (antes oculta ${noteBefore}); config ${JSON.stringify(on.sep.stems)}`);
+    // El server baja a 2.1.0 con el dialogo abierto: la fila se quita, se desmarca y la clave no se manda
+    info.version = '2.1.0'; info.delay = 800;
+    await reprocess();
+    const early = await p.eval(`!${tbn}.hidden`);
+    await p.eval(`document.querySelectorAll('dialog.imp .seg button')[2].click(); ${tbn}.querySelector('.imtile').click()`);
+    await p.waitFor(`!${btnSend}.disabled`, 5000);
+    const gone = await p.eval(`({ row: ${tbn}.hidden, note: document.querySelector('.imnote').hidden })`);
+    const off = await send();
+    expect(early && gone.row && gone.note && !('trombone' in off.sep.stems), `al abrir ${early}; luego ${JSON.stringify(gone)}; config ${JSON.stringify(off.sep.stems)}`);
+    // Server 4.0.0: aviso de version en ajustes
+    info.version = '4.0.0'; info.delay = 0;
+    await p.eval(`document.querySelector('.me .gear').click()`);
+    await p.waitFor(`document.querySelector('.srvbad')`, 5000);
+    const line = await p.eval(`[document.querySelector('.srvinc').textContent, document.querySelector('.srvbad').textContent].join('|')`);
+    await p.eval(`document.querySelector('dialog.settings .xbtn').click()`);
+    expect(line.includes('Compatible: v2.x–3.x') && line.endsWith('|v4.0.0'), `ajustes: ${line}`);
+    return 'fila con 3.2.0, quitada en vivo con 2.1.0, aviso con 4.0.0';
+  } finally { info.version = '2.1.0'; info.delay = 0; }
 });
 
 test('letra: sin letra se elige idioma y se pide; el job de letra no ocupa la fila; al acabar se ve', async () => {

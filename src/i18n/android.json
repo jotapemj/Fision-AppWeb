@@ -377,7 +377,10 @@
   "server_gpu_ok_short": "GPU available",
   "vram_gb_fmt": "{1} GB",
   "vram_free_of_total_fmt": "{1} / {2} GB free",
-  "gpu_vram_low_body": "GPU busy. Jobs will wait for free VRAM."
+  "gpu_vram_low_body": "GPU busy. Jobs will wait for free VRAM.",
+  "title_trombone": "Trombone",
+  "server_version_fmt": "v{1}",
+  "server_version_incompatible": "Server: {1}\nCompatible: {2}"
  },
  "es": {
   "tab_songs": "Canciones",
@@ -759,7 +762,10 @@
   "server_gpu_ok_short": "GPU disponible",
   "vram_gb_fmt": "{1} GB",
   "vram_free_of_total_fmt": "{1} / {2} GB libres",
-  "gpu_vram_low_body": "GPU ocupada. Los trabajos esperarán VRAM libre."
+  "gpu_vram_low_body": "GPU ocupada. Los trabajos esperarán VRAM libre.",
+  "title_trombone": "Trombón",
+  "server_version_fmt": "v{1}",
+  "server_version_incompatible": "Servidor: {1}\nCompatible: {2}"
  },
  "ca": {
   "tab_songs": "Cançons",
@@ -1140,7 +1146,10 @@
   "server_gpu_ok_short": "GPU disponible",
   "vram_gb_fmt": "{1} GB",
   "vram_free_of_total_fmt": "{1} / {2} GB lliures",
-  "gpu_vram_low_body": "GPU ocupada. Els treballs esperaran VRAM lliure."
+  "gpu_vram_low_body": "GPU ocupada. Els treballs esperaran VRAM lliure.",
+  "title_trombone": "Trombó",
+  "server_version_fmt": "v{1}",
+  "server_version_incompatible": "Servidor: {1}\nCompatible: {2}"
  },
  "uk": {
   "tab_songs": "Пісні",
@@ -1525,7 +1534,10 @@
   "server_gpu_ok_short": "GPU доступний",
   "vram_gb_fmt": "{1} ГБ",
   "vram_free_of_total_fmt": "{1} / {2} ГБ вільно",
-  "gpu_vram_low_body": "GPU зайнятий. Завдання чекатимуть на вільну VRAM."
+  "gpu_vram_low_body": "GPU зайнятий. Завдання чекатимуть на вільну VRAM.",
+  "title_trombone": "Тромбон",
+  "server_version_fmt": "v{1}",
+  "server_version_incompatible": "Сервер: {1}\nСумісно: {2}"
  },
  "pt-BR": {
   "tab_songs": "Músicas",
@@ -1895,7 +1907,9 @@
   "server_gpu_title": "Status da GPU",
   "server_gpu_ok_short": "GPU disponível",
   "vram_free_of_total_fmt": "{1} / {2} GB livres",
-  "gpu_vram_low_body": "GPU ocupada. Os processamentos vão esperar VRAM livre."
+  "gpu_vram_low_body": "GPU ocupada. Os processamentos vão esperar VRAM livre.",
+  "title_trombone": "Trombone",
+  "server_version_incompatible": "Servidor: {1}\nCompatível: {2}"
  },
  "fr": {
   "tab_songs": "Morceaux",
@@ -2265,7 +2279,9 @@
   "server_gpu_title": "État du GPU",
   "server_gpu_ok_short": "GPU disponible",
   "vram_free_of_total_fmt": "{1} / {2} Go libres",
-  "gpu_vram_low_body": "GPU occupé. Les tâches attendront de la VRAM libre."
+  "gpu_vram_low_body": "GPU occupé. Les tâches attendront de la VRAM libre.",
+  "title_trombone": "Trombone",
+  "server_version_incompatible": "Serveur : {1}\nCompatible : {2}"
  },
  "de": {
   "tab_songs": "Songs",
@@ -2630,7 +2646,9 @@
   "server_gpu_title": "GPU-Status",
   "server_gpu_ok_short": "GPU verfügbar",
   "vram_free_of_total_fmt": "{1} / {2} GB frei",
-  "gpu_vram_low_body": "GPU ausgelastet. Aufträge warten auf freien VRAM."
+  "gpu_vram_low_body": "GPU ausgelastet. Aufträge warten auf freien VRAM.",
+  "title_trombone": "Posaune",
+  "server_version_incompatible": "Server: {1}\nKompatibel: {2}"
  },
  "it": {
   "tab_songs": "Brani",
@@ -3000,7 +3018,9 @@
   "server_gpu_title": "Stato della GPU",
   "server_gpu_ok_short": "GPU disponibile",
   "vram_free_of_total_fmt": "{1} / {2} GB liberi",
-  "gpu_vram_low_body": "GPU occupata. Le elaborazioni aspetteranno VRAM libera."
+  "gpu_vram_low_body": "GPU occupata. Le elaborazioni aspetteranno VRAM libera.",
+  "title_trombone": "Trombone",
+  "server_version_incompatible": "Server: {1}\nCompatibile: {2}"
  },
  "ru": {
   "tab_songs": "Песни",
@@ -3373,7 +3393,9 @@
   "server_gpu_title": "Состояние GPU",
   "server_gpu_ok_short": "GPU доступен",
   "vram_free_of_total_fmt": "Свободно {1} / {2} ГБ",
-  "gpu_vram_low_body": "GPU занят. Задачи будут ждать свободную VRAM."
+  "gpu_vram_low_body": "GPU занят. Задачи будут ждать свободную VRAM.",
+  "title_trombone": "Тромбон",
+  "server_version_incompatible": "Сервер: {1}\nСовместимо: {2}"
  },
  "zh-Hans": {
   "tab_songs": "歌曲",
@@ -3737,6 +3759,8 @@
   "server_gpu_title": "GPU 状态",
   "server_gpu_ok_short": "GPU 可用",
   "vram_free_of_total_fmt": "可用 {1} / {2} GB",
-  "gpu_vram_low_body": "GPU 繁忙。任务将等待空闲显存。"
+  "gpu_vram_low_body": "GPU 繁忙。任务将等待空闲显存。",
+  "title_trombone": "长号",
+  "server_version_incompatible": "服务器：{1}\n兼容：{2}"
  }
 }

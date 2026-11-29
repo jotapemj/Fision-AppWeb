@@ -38,3 +38,35 @@ test('comprobaciones antes de subir y textos por estado y codigo', () => {
   expect(reprocessErrorKey(409)[0] === 'reprocess_busy' && reprocessErrorKey(404)[0] === 'reprocess_missing_input' && jobErrorKey('gpu_busy') === 'job_err_gpu_busy' && jobErrorKey('nuevo') === 'cloud_state_error', 'reproceso y job');
   expect(fileMeta('x.flac', 43 * 1024 * 1024, 355) === '5:55 · FLAC · 43.0 MB' && fileMeta('x.mp3', 1048576, null) === 'MP3 · 1.0 MB', fileMeta('x.flac', 43 * 1024 * 1024, 355));
 });
+
+test('trombon (server 3.2.0): solo con soporte, entre piano y vientos, prefill y aviso en vientos', async () => {
+  const { setTromboneSupport, windsNoteKey, TILE_STEMS } = await import('../src/library/importConfig.ts');
+  expect(TILE_STEMS.indexOf('trombone') === TILE_STEMS.indexOf('piano') + 1 && TILE_STEMS.indexOf('winds') === TILE_STEMS.indexOf('trombone') + 1, TILE_STEMS.join());
+  // Server viejo: nunca la clave, ni con false (cambiaria la cache del config)
+  const old = newSep(); tapTile(old, 'guitar'); old.custom.add('trombone');
+  const oc = JSON.stringify(buildConfig(old, false));
+  expect(!oc.includes('trombone') && windsNoteKey(old) === null, oc);
+  // Server 3.2.0: la clave va, en su sitio, con true o false
+  const s = newSep(); setTromboneSupport(s, true); tapTile(s, 'guitar');
+  const off = JSON.stringify(buildConfig(s, false).sep.stems);
+  expect(off === '{"guitar":{"enabled":true},"bass":{"enabled":true},"drums":{"enabled":true,"variant":"full"},"piano":{"enabled":false},"trombone":{"enabled":false},"brass":{"enabled":false}}', off);
+  tapTile(s, 'trombone');
+  expect(buildConfig(s, false).sep.stems.trombone.enabled === true && windsNoteKey(s) === 'import_stem_winds_no_trombone', 'marcado');
+  // Presets clasicos: sin trombon
+  const p = newSep(); setTromboneSupport(p, true);
+  expect(!isSelected(p, 'trombone') && !JSON.stringify(buildConfig(p, true)).includes('trombone'), 'preset');
+  // Reprocesar: viene marcado del config; quitar el soporte lo desmarca
+  const back = sepFromConfig(buildConfig(s, false));
+  expect(back.custom.has('trombone'), 'prefill');
+  setTromboneSupport(back, true); setTromboneSupport(back, false);
+  expect(!back.custom.has('trombone') && !JSON.stringify(buildConfig(back, false)).includes('trombone'), 'quitar soporte desmarca');
+});
+
+test('version del server: MAJOR.MINOR.PATCH numerico y rango compatible 2.x-3.x', async () => {
+  const { versionAtLeast, isIncompatible, supportedRangeLabel } = await import('../src/api/serverVersion.ts');
+  const at = ['3.2.0', '3.10.0', '4.0.0', '3.2.0-rc1', '3.1.9', '2.9.9', '3.2', '', 'abc', null].map((v) => versionAtLeast(v, 3, 2, 0));
+  expect(JSON.stringify(at) === '[true,true,true,true,false,false,true,false,false,false]', JSON.stringify(at));
+  const inc = ['1.9.0', '2.0.0', '2.1.0', '3.0.0', '3.2.0', '4.0.0', null, 'x'].map(isIncompatible);
+  expect(JSON.stringify(inc) === '[true,false,false,false,false,true,false,false]', JSON.stringify(inc));
+  expect(supportedRangeLabel() === '2.x–3.x', supportedRangeLabel());
+});

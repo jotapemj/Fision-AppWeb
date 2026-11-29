@@ -1,8 +1,8 @@
 // Orquesta sesion, biblioteca, descargas y reproductor.
-import { Api, ApiError, type LibraryEntry, type LiveJob, type Playlist, type PlaylistSummary, type Session } from './api/client.ts';
+import { Api, ApiError, type LibraryEntry, type LiveJob, type Playlist, type PlaylistSummary, type ServerInfo, type Session } from './api/client.ts';
 import { adjacent, errorKey, isValidId, mosaicHashes } from './library/playlists.ts';
 import { openPlaylistEditor } from './ui/playlistEditor.ts';
-import { openImport, pickAudio } from './ui/importDialog.ts';
+import { openImport, pickAudio, type ImportCtx } from './ui/importDialog.ts';
 import { openExport } from './ui/exportDialog.ts';
 import { RETRYABLE } from './library/importConfig.ts';
 import { Engine } from './engine/engine.ts';
@@ -81,7 +81,7 @@ export class App {
   private queue: string[] | null = null; // PlayQueue: playlist desde la que suena, o null = biblioteca
   private inflight = new Map<string, string>(); // hash -> job_id de lo que procesa el server
   private jobErrors = new Map<string, string>(); // hash -> error_code (en memoria)
-  private gpu: Promise<boolean | null> | null = null;
+  private lastInfo: ServerInfo | null = null; // ultimo /server/info (el importador lo usa al abrir)
   private idle: IdleMain | null = null; // centro sin cancion
   private lyricsJobs = loadLyricsJobs();
   private lyricsTimer = 0;
@@ -313,21 +313,24 @@ export class App {
     dlg.showModal();
   }
 
-  private serverGpu(): Promise<boolean | null> {
+  /** Contexto del importador: /server/info pedido al abrir; mientras llega vale el ultimo conocido. */
+  private importCtx(onSubmitted: ImportCtx['onSubmitted']): ImportCtx {
+    const fresh = this.api.serverInfo().then((i) => (this.lastInfo = i)).catch(() => this.lastInfo);
     // Sin dato del server = cpu (ServerInfoManager.hasGpu = false)
-    return (this.gpu ??= this.api.serverInfo().then((i) => !!i.gpu).catch(() => false));
+    return { api: this.api, gpu: fresh.then((i) => !!i?.gpu), version: this.lastInfo?.version ?? null,
+      freshVersion: fresh.then((i) => i?.version ?? null), onSubmitted };
   }
 
   private async addSong() {
     const f = await pickAudio();
-    if (f) openImport({ kind: 'upload', file: f }, { api: this.api, gpu: this.serverGpu(), onSubmitted: (r, m) => this.onSubmitted(r, m.cover) });
+    if (f) openImport({ kind: 'upload', file: f }, this.importCtx((r, m) => this.onSubmitted(r, m.cover)));
   }
 
   private reprocessCurrent() {
     const e = this.current?.entry;
     if (!e) return;
     if (this.inflight.has(e.hash) || this.jobs.some((j) => j.hash === e.hash)) { toast(t('reprocess_busy')); return; }
-    void this.cover(e.hash).then((cover) => openImport({ kind: 'reprocess', entry: e, cover }, { api: this.api, gpu: this.serverGpu(), onSubmitted: (r) => this.onSubmitted(r) }));
+    void this.cover(e.hash).then((cover) => openImport({ kind: 'reprocess', entry: e, cover }, this.importCtx((r) => this.onSubmitted(r))));
   }
 
   private onSubmitted(r: { hash: string; job_id?: string }, cover?: Blob | null) {

@@ -4,20 +4,25 @@ import { readTags } from '../lib/audioTags.ts';
 import { ApiError, type Api, type JobSubmit, type LibraryEntry } from '../api/client.ts';
 import { t } from '../i18n/i18n.ts';
 import {
-  buildConfig, checkFile, drumsSplit, fileMeta, isSelected, newSep, reprocessErrorKey, restKey, sepFromConfig, tapTile,
-  tapVariant, TILE_STEMS, uploadErrorKey, vocalsSplit, AUDIO_EXTS, LOCKED_STEM, type SepMode, type SepState, type TileStem,
+  buildConfig, checkFile, drumsSplit, fileMeta, isSelected, newSep, reprocessErrorKey, restKey, sepFromConfig, setTromboneSupport, tapTile,
+  tapVariant, TILE_STEMS, uploadErrorKey, vocalsSplit, windsNoteKey, AUDIO_EXTS, LOCKED_STEM, type SepMode, type SepState, type TileStem,
 } from '../library/importConfig.ts';
 import { iconOf } from './stemIcons.ts';
+import { icon } from './icons.ts';
+import { supportsTrombone } from '../api/serverVersion.ts';
 import { h, img, toast } from './dom.ts';
 import genericCover from '../assets/artcover_generic.png';
 
-const NAME: Record<TileStem, string> = { vocals: 'import_vocals_always', guitar: 'import_stem_guitar', bass: 'import_stem_bass', drums: 'import_stem_drums', piano: 'import_stem_piano', winds: 'import_stem_brass' };
+const NAME: Record<TileStem, string> = { vocals: 'import_vocals_always', guitar: 'import_stem_guitar', bass: 'import_stem_bass', drums: 'import_stem_drums', piano: 'import_stem_piano', trombone: 'title_trombone', winds: 'import_stem_brass' };
 const ACCEPT = AUDIO_EXTS.map((e) => `.${e}`).join(',') + ',audio/*';
 
 export interface ImportCtx {
   api: Api;
   /** GPU del server (de /server/info); null mientras se lee. */
   gpu: Promise<boolean | null>;
+  /** Version conocida al abrir y la que llega de /server/info (decide la fila del trombon). */
+  version: string | null;
+  freshVersion: Promise<string | null>;
   onSubmitted(r: JobSubmit, meta: { title: string; artist: string; cover?: Blob | null }): void;
 }
 
@@ -118,6 +123,9 @@ export function openImport(target: ImportTarget, ctx: ImportCtx): HTMLDialogElem
     const locked = st === LOCKED_STEM;
     const tile = h('button', { class: 'imtile', attrs: { 'aria-label': t(NAME[st]), ...(locked ? { 'aria-disabled': 'true' } : {}) } },
       img(iconOf(st, false), 's', ''), h('span', { textContent: t(NAME[st]) }));
+    // Vientos sin el trombon cuando este va aparte
+    const note = st === 'winds' ? h('small', { class: 'imnote', hidden: true }, icon('info', 12), h('span', { textContent: t('web_winds_no_trombone') })) : null;
+    if (note) tile.append(note);
     tile.onclick = () => { tapTile(sep, st); paintSep(); };
     const cell = h('div', { class: 'imcell' }, tile);
     let vars: HTMLElement | null = null;
@@ -131,7 +139,7 @@ export function openImport(target: ImportTarget, ctx: ImportCtx): HTMLDialogElem
       cell.append(h('div', { class: 'imvarw' }, vars)); // envoltorio que pliega la altura (0fr <-> 1fr)
     }
     tiles.append(cell);
-    return { st, tile, cell, vars };
+    return { st, tile, cell, vars, note };
   });
 
   const paintSep = () => {
@@ -143,6 +151,8 @@ export function openImport(target: ImportTarget, ctx: ImportCtx): HTMLDialogElem
     }));
     // Tiles fijos y estado en su sitio: asi se animan (seleccion y variantes que se despliegan)
     for (const c of cells) {
+      if (c.st === 'trombone') c.cell.hidden = !sep.trombone;
+      if (c.note) c.note.hidden = !windsNoteKey(sep);
       const on = isSelected(sep, c.st);
       c.tile.classList.toggle('on', on);
       c.tile.setAttribute('aria-pressed', String(on));
@@ -213,7 +223,11 @@ export function openImport(target: ImportTarget, ctx: ImportCtx): HTMLDialogElem
     h('div', { class: 'plfoot' }, cancel, send));
   dlg.addEventListener('close', () => { if (picUrl) URL.revokeObjectURL(picUrl); dlg.remove(); });
   dlg.addEventListener('cancel', (e) => { if (abort) { e.preventDefault(); abort.abort(); } });
+  // Fila del trombon solo con server >= 3.2.0; si /server/info cambia con el dialogo abierto, se pone o se quita
+  const syncTrombone = (v: string | null) => { setTromboneSupport(sep, supportsTrombone(v)); paintSep(); };
+  setTromboneSupport(sep, supportsTrombone(ctx.version));
   void paintHero(); paintSep();
+  void ctx.freshVersion.then(syncTrombone);
   // Device segun /server/info: sin dato = cpu (y el envio espera a saberlo)
   void ctx.gpu.then((g) => { gpu = g ?? false; loading.hidden = true; gpuWarn.hidden = gpu; busy(false); });
   document.body.append(dlg);
