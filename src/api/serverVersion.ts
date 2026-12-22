@@ -28,3 +28,4 @@ export function versionAtLeast(v: string | null | undefined, major: number, mino
 
 /** El server separa el trombon (3.2.0). */
 export const supportsTrombone = (v: string | null | undefined) => versionAtLeast(v, 3, 2, 0);
+export const supportsStrings = (v: string | null | undefined) => versionAtLeast(v, 3, 3, 0);

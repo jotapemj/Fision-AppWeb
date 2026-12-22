@@ -379,6 +379,7 @@
   "vram_free_of_total_fmt": "{1} / {2} GB free",
   "gpu_vram_low_body": "GPU busy. Jobs will wait for free VRAM.",
   "title_trombone": "Trombone",
+  "title_strings": "Strings",
   "server_version_fmt": "v{1}",
   "server_version_incompatible": "Server: {1}\nCompatible: {2}"
  },
@@ -764,6 +765,7 @@
   "vram_free_of_total_fmt": "{1} / {2} GB libres",
   "gpu_vram_low_body": "GPU ocupada. Los trabajos esperarán VRAM libre.",
   "title_trombone": "Trombón",
+  "title_strings": "Cuerdas",
   "server_version_fmt": "v{1}",
   "server_version_incompatible": "Servidor: {1}\nCompatible: {2}"
  },
@@ -1148,6 +1150,7 @@
   "vram_free_of_total_fmt": "{1} / {2} GB lliures",
   "gpu_vram_low_body": "GPU ocupada. Els treballs esperaran VRAM lliure.",
   "title_trombone": "Trombó",
+  "title_strings": "Corda",
   "server_version_fmt": "v{1}",
   "server_version_incompatible": "Servidor: {1}\nCompatible: {2}"
  },
@@ -1536,6 +1539,7 @@
   "vram_free_of_total_fmt": "{1} / {2} ГБ вільно",
   "gpu_vram_low_body": "GPU зайнятий. Завдання чекатимуть на вільну VRAM.",
   "title_trombone": "Тромбон",
+  "title_strings": "Струнні",
   "server_version_fmt": "v{1}",
   "server_version_incompatible": "Сервер: {1}\nСумісно: {2}"
  },
@@ -1909,6 +1913,7 @@
   "vram_free_of_total_fmt": "{1} / {2} GB livres",
   "gpu_vram_low_body": "GPU ocupada. Os processamentos vão esperar VRAM livre.",
   "title_trombone": "Trombone",
+  "title_strings": "Cordas",
   "server_version_incompatible": "Servidor: {1}\nCompatível: {2}"
  },
  "fr": {
@@ -2281,6 +2286,7 @@
   "vram_free_of_total_fmt": "{1} / {2} Go libres",
   "gpu_vram_low_body": "GPU occupé. Les tâches attendront de la VRAM libre.",
   "title_trombone": "Trombone",
+  "title_strings": "Cordes",
   "server_version_incompatible": "Serveur : {1}\nCompatible : {2}"
  },
  "de": {
@@ -2648,6 +2654,7 @@
   "vram_free_of_total_fmt": "{1} / {2} GB frei",
   "gpu_vram_low_body": "GPU ausgelastet. Aufträge warten auf freien VRAM.",
   "title_trombone": "Posaune",
+  "title_strings": "Streicher",
   "server_version_incompatible": "Server: {1}\nKompatibel: {2}"
  },
  "it": {
@@ -3020,6 +3027,7 @@
   "vram_free_of_total_fmt": "{1} / {2} GB liberi",
   "gpu_vram_low_body": "GPU occupata. Le elaborazioni aspetteranno VRAM libera.",
   "title_trombone": "Trombone",
+  "title_strings": "Archi",
   "server_version_incompatible": "Server: {1}\nCompatibile: {2}"
  },
  "ru": {
@@ -3395,6 +3403,7 @@
   "vram_free_of_total_fmt": "Свободно {1} / {2} ГБ",
   "gpu_vram_low_body": "GPU занят. Задачи будут ждать свободную VRAM.",
   "title_trombone": "Тромбон",
+  "title_strings": "Струнные",
   "server_version_incompatible": "Сервер: {1}\nСовместимо: {2}"
  },
  "zh-Hans": {
@@ -3761,6 +3770,7 @@
   "vram_free_of_total_fmt": "可用 {1} / {2} GB",
   "gpu_vram_low_body": "GPU 繁忙。任务将等待空闲显存。",
   "title_trombone": "长号",
+  "title_strings": "弦乐",
   "server_version_incompatible": "服务器：{1}\n兼容：{2}"
  }
 }

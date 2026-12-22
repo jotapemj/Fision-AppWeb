@@ -314,4 +314,5 @@ test('click de downbeat: solo con metronomo, cola desde la posicion, pausa la va
 test('trombon en el catalogo: tras vientos, con tono, titulo propio', async () => {
   const { orderIndex, isPitched, titleKey } = await import('../src/player/stems.ts');
   expect(orderIndex('trombone') === orderIndex('winds') + 1 && isPitched('trombone') && titleKey('trombone', false) === 'title_trombone', `${orderIndex('trombone')} ${titleKey('trombone', false)}`);
+  expect(orderIndex('strings') === orderIndex('trombone') + 1 && isPitched('strings') && titleKey('strings', false) === 'title_strings', `${orderIndex('strings')} ${titleKey('strings', false)}`);
 });

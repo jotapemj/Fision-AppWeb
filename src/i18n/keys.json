@@ -369,6 +369,7 @@
  "vram_free_of_total_fmt",
  "gpu_vram_low_body",
  "title_trombone",
+ "title_strings",
  "server_version_fmt",
  "server_version_incompatible"
 ]

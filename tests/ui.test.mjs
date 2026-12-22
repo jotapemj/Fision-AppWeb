@@ -1093,7 +1093,7 @@ test('anadir: comprueba antes de subir, sube con config; al acabar el job se des
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
-test('trombon: fila solo con server >= 3.2.0, nota en vientos, clave en el config; aviso de version incompatible', async () => {
+test('trombon y cuerdas: filas solo con server >= 3.2.0 / 3.3.0, nota en vientos, clave en el config; aviso de version incompatible', async () => {
   const c = await setup(); if (c.skip) return c.skip;
   const p = c.page, { info, up } = c.fake, btnSend = `document.querySelector('dialog.imp .plfoot .btn:not(.ghost)')`;
   try {
@@ -1107,6 +1107,7 @@ test('trombon: fila solo con server >= 3.2.0, nota en vientos, clave en el confi
       await p.waitFor(`document.querySelector('dialog.imp')`, 5000);
     };
     const tbn = `document.querySelectorAll('dialog.imp .imcell')[5]`;
+    const str = `document.querySelectorAll('dialog.imp .imcell')[6]`;
     const send = async () => {
       const n = up.calls.length;
       await p.eval(`${btnSend}.click()`);
@@ -1124,18 +1125,32 @@ test('trombon: fila solo con server >= 3.2.0, nota en vientos, clave en el confi
     await p.eval(`${tbn}.querySelector('.imtile').click()`);
     const note = await p.eval(`(() => { const n = document.querySelector('.imnote'); return n.hidden ? '' : n.textContent; })()`);
     const noteIcon = await p.eval(`!!document.querySelector('.imnote .ico svg')`);
+    const strHidden = await p.eval(`${str}.hidden`);
     const on = await send();
-    expect(order.includes('Piano,Trombón,Vientos') && noteBefore && note === 'Sin trombón' && noteIcon && on.sep.stems.trombone?.enabled === true,
-      `orden ${order}; nota "${note}" (antes oculta ${noteBefore}); config ${JSON.stringify(on.sep.stems)}`);
+    expect(order.includes('Piano,Trombón,Cuerdas,Vientos') && noteBefore && note === 'Sin trombón' && noteIcon && on.sep.stems.trombone?.enabled === true
+      && strHidden && !('strings' in on.sep.stems),
+      `orden ${order}; nota "${note}" (antes oculta ${noteBefore}); cuerdas ocultas ${strHidden}; config ${JSON.stringify(on.sep.stems)}`);
+    // 3.3.0: fila de cuerdas tras el trombon, sin nota en vientos, clave a true
+    info.version = '3.3.0';
+    await reprocess();
+    await p.waitFor(`!${btnSend}.disabled && !${str}.hidden`, 5000);
+    await p.eval(`document.querySelectorAll('dialog.imp .seg button')[2].click()`);
+    if (await p.eval(`${tbn}.querySelector('.imtile').getAttribute('aria-pressed') === 'true'`)) await p.eval(`${tbn}.querySelector('.imtile').click()`);
+    await p.eval(`${str}.querySelector('.imtile').click()`);
+    const strNote = await p.eval(`document.querySelector('.imnote').hidden`);
+    const strIcon = await p.eval(`${str}.querySelector('img')?.getAttribute('src') ?? ''`);
+    const son = await send();
+    expect(strNote && strIcon.includes('ic_strings') && son.sep.stems.strings?.enabled === true && son.sep.stems.trombone?.enabled === false,
+      `nota oculta ${strNote}; icono ${strIcon}; config ${JSON.stringify(son.sep.stems)}`);
     // El server baja a 2.1.0 con el dialogo abierto: la fila se quita, se desmarca y la clave no se manda
     info.version = '2.1.0'; info.delay = 800;
     await reprocess();
     const early = await p.eval(`!${tbn}.hidden`);
     await p.eval(`document.querySelectorAll('dialog.imp .seg button')[2].click(); ${tbn}.querySelector('.imtile').click()`);
     await p.waitFor(`!${btnSend}.disabled`, 5000);
-    const gone = await p.eval(`({ row: ${tbn}.hidden, note: document.querySelector('.imnote').hidden })`);
+    const gone = await p.eval(`({ row: ${tbn}.hidden && ${str}.hidden, note: document.querySelector('.imnote').hidden })`);
     const off = await send();
-    expect(early && gone.row && gone.note && !('trombone' in off.sep.stems), `al abrir ${early}; luego ${JSON.stringify(gone)}; config ${JSON.stringify(off.sep.stems)}`);
+    expect(early && gone.row && gone.note && !('trombone' in off.sep.stems) && !('strings' in off.sep.stems), `al abrir ${early}; luego ${JSON.stringify(gone)}; config ${JSON.stringify(off.sep.stems)}`);
     // Server 4.0.0: aviso de version en ajustes
     info.version = '4.0.0'; info.delay = 0;
     await p.eval(`document.querySelector('.me .gear').click()`);
@@ -1143,7 +1158,7 @@ test('trombon: fila solo con server >= 3.2.0, nota en vientos, clave en el confi
     const line = await p.eval(`[document.querySelector('.srvinc').textContent, document.querySelector('.srvbad').textContent].join('|')`);
     await p.eval(`document.querySelector('dialog.settings .xbtn').click()`);
     expect(line.includes('Compatible: v2.x–3.x') && line.endsWith('|v4.0.0'), `ajustes: ${line}`);
-    return 'fila con 3.2.0, quitada en vivo con 2.1.0, aviso con 4.0.0';
+    return 'trombon con 3.2.0, cuerdas con 3.3.0, quitadas en vivo con 2.1.0, aviso con 4.0.0';
   } finally { info.version = '2.1.0'; info.delay = 0; }
 });
 
